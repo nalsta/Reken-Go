@@ -1,0 +1,574 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090d20">
+<title>REKEN GO!</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#090d20;--panel:#151e3b;--blue:#477cff;--cyan:#25d9e8;--green:#32db91;--yellow:#ffd34d}
+body{margin:0;background:radial-gradient(circle at top,#203461,#090d20 65%);color:white;font-family:Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;color:white;font-weight:bold}
+header{height:68px;padding:12px 4%;display:flex;align-items:center;justify-content:space-between;background:#0b1128;position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff18}
+.logo{font-size:25px;font-weight:1000}.logo span{color:var(--cyan)}
+.coins{background:#263353;padding:10px 15px;border-radius:20px;color:var(--yellow);font-weight:bold}
+main{width:min(1050px,94%);margin:24px auto 80px}
+.panel{background:var(--panel);border:1px solid #ffffff18;border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:0 12px 35px #0003}
+h1{font-size:clamp(27px,5vw,43px);margin:5px 0 8px}
+h2{font-size:22px;margin:0 0 15px}
+p{color:#bdc9e8;line-height:1.5}
+.operations{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.op{padding:15px 5px;border-radius:14px;background:#263353;font-size:26px;border:2px solid transparent}
+.op.active{border-color:var(--cyan);background:#17465a}
+.game-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game{display:flex;align-items:center;text-align:left;gap:12px;background:#202b4a;padding:14px;border-radius:15px;min-width:0}
+.game .emoji{font-size:30px}
+.game strong{display:block;font-size:16px}
+.game small{color:#bdc9e8}
+.game .price{margin-left:auto;color:var(--yellow);white-space:nowrap}
+.smallbtn{background:#34456e;padding:10px 15px;border-radius:12px}
+.primary{background:linear-gradient(100deg,#477cff,#7457ff);padding:13px 20px;border-radius:13px}
+#shopButton{position:fixed;right:15px;bottom:15px;z-index:8;background:#ffb82e;color:#29203a;padding:14px 20px;border-radius:30px;box-shadow:0 5px 20px #0006}
+#play,#shop{display:none}
+#home{display:block}
+.gamehead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+#gameArea{min-height:280px}
+.question{font-size:clamp(25px,5vw,38px);font-weight:1000;text-align:center;padding:18px;color:var(--yellow)}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.answer{background:#30436e;border:2px solid #536a9d;border-radius:14px;padding:18px 5px;font-size:24px;min-width:0}
+.answer:active{background:#477cff}
+.feedback{text-align:center;min-height:28px;font-weight:bold;margin:12px}
+.stats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;color:#c5d3f5;margin:12px}
+#levelStatus{color:var(--cyan);font-size:13px;margin:10px 0 0}
+.memorygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:560px;margin:auto}
+.memorycard{min-height:78px;background:#30436e;border-radius:12px;font-size:20px;font-weight:bold;padding:5px;overflow-wrap:anywhere}
+.memorycard.done{background:#168a61}
+.track{height:170px;position:relative;background:repeating-linear-gradient(90deg,#26324c 0 50px,#202b43 50px 100px);border-radius:16px;overflow:hidden;border:2px solid #52668c}
+.track:after{content:"";position:absolute;right:15px;top:0;height:100%;border-right:5px dashed white}
+.racer{position:absolute;left:5px;font-size:27px;transition:left .35s;z-index:2}
+.racer.player{top:35px}.racer.enemy{top:105px}
+#snakeBoard{display:grid;grid-template-columns:repeat(12,1fr);width:min(100%,440px);aspect-ratio:1;margin:auto;background:#101a31;border:3px solid #4d6599;border-radius:10px;overflow:hidden;touch-action:none}
+.snakecell{display:flex;align-items:center;justify-content:center;min-width:0;font-size:clamp(11px,3vw,18px);font-weight:bold;border:1px solid #ffffff08}
+.snakecell.body{background:#32c88a;border-radius:5px}
+.snakecell.head{background:#b3ffdb;color:#123}
+.snakecell.food{background:#304b82;color:white;border:2px solid #80a8ff;border-radius:6px}
+.controls{display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center;margin:15px auto}
+.controls button{height:48px;border-radius:10px;background:#344b79;font-size:21px;touch-action:manipulation}
+.controls button:nth-child(1){grid-column:2}
+.controls button:nth-child(2){grid-column:1;grid-row:2}
+.controls button:nth-child(3){grid-column:2;grid-row:2}
+.controls button:nth-child(4){grid-column:3;grid-row:2}
+#blockBoard{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,420px);aspect-ratio:1;margin:auto;background:#10182d;padding:5px;border-radius:12px;touch-action:none}
+.block-cell{background:#273654;border-radius:4px;aspect-ratio:1;min-width:0}
+.block-cell.filled{background:#4b83ff}
+.pieces{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.piece{background:#202d4d;padding:10px;border-radius:12px;touch-action:none;min-width:75px;min-height:75px;display:flex;align-items:center;justify-content:center}
+.piece-grid{display:grid;gap:3px}
+.piece-dot{width:17px;height:17px;background:#5a91ff;border-radius:3px}
+.piece.selected{outline:3px solid var(--cyan)}
+.lane{width:min(100%,480px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lane button{height:65px;border-radius:12px;background:#344b79;font-size:23px}
+.basket{font-size:60px;text-align:center;margin:10px}
+.pong{height:190px;background:#10182d;border-radius:14px;position:relative;overflow:hidden}
+.pongball{position:absolute;font-size:25px;left:48%;top:40%}
+.paddle{position:absolute;bottom:8px;left:40%;background:#32d9e6;width:20%;height:10px;border-radius:8px}
+@media(max-width:600px){
+ main{margin-top:15px}.panel{padding:15px;border-radius:16px}
+ .game-list{grid-template-columns:1fr}
+ .memorycard{min-height:65px;font-size:17px}
+ .piece-dot{width:14px;height:14px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">REKEN <span>GO!</span></div>
+ <div class="coins">🪙 <span id="coinCount">0</span></div>
+</header>
+
+<main>
+<section id="home">
+ <div class="panel">
+  <h1>Speel. Reken. Win! 🚀</h1>
+  <p>Leer rekenen terwijl je speelt. Kies je sommen en begin!</p>
+  <h2>Kies je sommen</h2>
+  <div class="operations">
+   <button class="op active" onclick="setOp('+',this)">＋</button>
+   <button class="op" onclick="setOp('-',this)">−</button>
+   <button class="op" onclick="setOp('×',this)">×</button>
+   <button class="op" onclick="setOp('÷',this)">÷</button>
+  </div>
+  <p id="levelStatus">⭐ Het niveau past zich automatisch aan jouw antwoorden aan.</p>
+ </div>
+ <div class="panel">
+  <h2>🎮 Kies een spel</h2>
+  <div class="game-list" id="gameList"></div>
+ </div>
+</section>
+
+<section id="shop">
+ <div class="panel">
+  <div class="gamehead"><h1>🛍️ Shop</h1><button class="smallbtn" onclick="closeShop()">Terug</button></div>
+  <p>Koop nieuwe rekenspellen met je verdiende munten.</p>
+  <div class="game-list" id="shopItems"></div>
+ </div>
+</section>
+
+<section id="play">
+ <div class="panel">
+  <div class="gamehead">
+   <button class="smallbtn" onclick="goHome()">← Terug</button>
+   <h2 id="gameTitle">Spel</h2>
+   <button class="smallbtn" onclick="restartGame()">↻ Opnieuw</button>
+  </div>
+  <div id="gameArea"></div>
+  <div class="feedback" id="feedback"></div>
+ </div>
+</section>
+</main>
+<button id="shopButton" onclick="openShop()">🛍️ SHOP</button>
+
+<script>
+const $=id=>document.getElementById(id);
+let operation="+",adaptiveLevel=1,goodStreak=0,badStreak=0;
+let coins=Number(localStorage.getItem("rg5_coins")||0);
+let unlocked=readUnlocked(),currentGame=null,gameTimer=null;
+let score=0,lives=3,question=null;
+let snake=null,block=null,race=null,spook=null;
+
+const games=[
+ {id:"memory",name:"Reken Memory",desc:"Zoek sommen en antwoorden",emoji:"🧠",free:true},
+ {id:"race",name:"Rekenrace",desc:"Race met goede antwoorden",emoji:"🏎️",free:true},
+ {id:"snake",name:"Reken Snake",desc:"Eet het juiste antwoord",emoji:"🐍",free:true},
+ {id:"block",name:"Reken Block Blast",desc:"Puzzel met rekensommen",emoji:"🧱",free:true},
+ {id:"spook",name:"Spookrun",desc:"Ontsnap met goede sommen",emoji:"👻",price:120},
+ {id:"basket",name:"Reken Basketbal",desc:"Scoor met juiste antwoorden",emoji:"🏀",price:100},
+ {id:"pong",name:"Reken Pong",desc:"Verdien punten met rekenen",emoji:"🏓",price:150},
+ {id:"blitz",name:"Reken Blitz",desc:"Hoeveel sommen haal jij?",emoji:"⚡",price:90}
+];
+
+function readUnlocked(){
+ try{return [...new Set(["memory","race","snake","block",...JSON.parse(localStorage.getItem("rg5_unlocked")||"[]")])]}
+ catch(e){return ["memory","race","snake","block"]}
+}
+function save(){
+ localStorage.setItem("rg5_coins",coins);
+ localStorage.setItem("rg5_unlocked",JSON.stringify(unlocked));
+ $("coinCount").textContent=coins;
+}
+function addCoins(n){coins+=n;save()}
+function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function setOp(op,el){
+ operation=op;
+ document.querySelectorAll(".op").forEach(b=>b.classList.remove("active"));
+ el.classList.add("active");
+}
+function updateAdaptive(ok){
+ if(ok){
+  goodStreak++;badStreak=0;
+  if(goodStreak>=4){adaptiveLevel=Math.min(3,adaptiveLevel+1);goodStreak=0}
+ }else{
+  badStreak++;goodStreak=0;
+  if(badStreak>=2){adaptiveLevel=Math.max(1,adaptiveLevel-1);badStreak=0}
+ }
+ $("levelStatus").textContent="⭐ Automatisch niveau: "+["","Start","Gevorderd","Kampioen"][adaptiveLevel]+" — past zich aan jou aan.";
+}
+function makeQuestion(){
+ let max=adaptiveLevel===1?10:adaptiveLevel===2?20:50;
+ let a,b,ans;
+ if(operation==="+"){a=rand(1,max);b=rand(1,max);ans=a+b}
+ if(operation==="-"){a=rand(1,max);b=rand(1,a);ans=a-b}
+ if(operation==="×"){
+  let m=adaptiveLevel===1?5:adaptiveLevel===2?10:12;
+  a=rand(1,m);b=rand(1,m);ans=a*b;
+ }
+ if(operation==="÷"){
+  let m=adaptiveLevel===1?5:adaptiveLevel===2?10:12;
+  b=rand(1,m);ans=rand(1,m);a=b*ans;
+ }
+ question={a,b,ans,text:a+" "+operation+" "+b+" = ?"};
+ return question;
+}
+function options(ans){
+ let set=new Set([ans]);
+ while(set.size<3){
+  let v=ans+rand(-Math.max(3,adaptiveLevel*4),Math.max(3,adaptiveLevel*4));
+  if(v>=0)set.add(v);
+ }
+ return [...set].sort(()=>Math.random()-.5);
+}
+function renderGames(){
+ $("gameList").innerHTML=games.map(g=>`
+ <button class="game" onclick="startGame('${g.id}')">
+ <span class="emoji">${g.emoji}</span>
+ <span><strong>${g.name}</strong><small>${g.desc}</small></span>
+ <span class="price">${g.price&&!unlocked.includes(g.id)?g.price+" 🪙":g.free?"GRATIS":"✓"}</span>
+ </button>`).join("");
+ $("shopItems").innerHTML=games.filter(g=>g.price).map(g=>`
+ <button class="game" onclick="buyGame('${g.id}')">
+ <span class="emoji">${g.emoji}</span>
+ <span><strong>${g.name}</strong><small>${unlocked.includes(g.id)?"Al gekocht":"Koop dit spel"}</small></span>
+ <span class="price">${unlocked.includes(g.id)?"✓":g.price+" 🪙"}</span>
+ </button>`).join("");
+}
+function openShop(){
+ $("home").style.display="none";$("play").style.display="none";$("shop").style.display="block";renderGames();
+}
+function closeShop(){$("shop").style.display="none";$("home").style.display="block"}
+function buyGame(id){
+ let g=games.find(x=>x.id===id);
+ if(unlocked.includes(id)){alert("Je hebt dit spel al!");return}
+ if(coins<g.price){alert("Je hebt nog "+(g.price-coins)+" munten nodig.");return}
+ coins-=g.price;unlocked.push(id);save();renderGames();
+}
+function stopGame(){
+ if(gameTimer){clearInterval(gameTimer);gameTimer=null}
+ snake=null;block=null;race=null;spook=null;
+}
+function goHome(){
+ stopGame();$("play").style.display="none";$("home").style.display="block";$("shop").style.display="none";renderGames();
+}
+function restartGame(){if(currentGame)startGame(currentGame)}
+function startGame(id){
+ let g=games.find(x=>x.id===id);
+ if(g.price&&!unlocked.includes(id)){openShop();return}
+ stopGame();currentGame=id;score=0;lives=3;
+ $("home").style.display="none";$("shop").style.display="none";$("play").style.display="block";
+ $("gameTitle").textContent=g.name;$("feedback").textContent="";
+ if(id==="memory")startMemory();
+ if(id==="race")startRace();
+ if(id==="snake")startSnake();
+ if(id==="block")startBlock();
+ if(id==="spook")startSpook();
+ if(id==="basket")startBasket();
+ if(id==="pong")startPong();
+ if(id==="blitz")startBlitz();
+}
+function stats(){return `<div class="stats"><span>⭐ Punten: ${score}</span><span>❤️ Levens: ${lives}</span><span>🪙 Munten: ${coins}</span></div>`}
+
+/* REKEN MEMORY */
+function startMemory(){
+ let cards=[];
+ for(let i=0;i<6;i++){
+  let q=makeQuestion();
+  cards.push({v:q.text,id:i},{v:String(q.ans),id:i});
+ }
+ cards.sort(()=>Math.random()-.5);
+ let chosen=[];
+ $("gameArea").innerHTML=`<p class="question">Vind de som en het antwoord!</p><div class="memorygrid" id="memoryGrid"></div>${stats()}`;
+ function draw(){
+  $("memoryGrid").innerHTML=cards.map((c,i)=>
+   `<button class="memorycard ${c.done?"done":""}" onclick="flipMemory(${i})">${c.done||chosen.includes(i)?c.v:"❔"}</button>`
+  ).join("");
+ }
+ window.flipMemory=i=>{
+  if(cards[i].done||chosen.includes(i)||chosen.length===2)return;
+  chosen.push(i);draw();
+  if(chosen.length===2){
+   let [a,b]=chosen;
+   if(cards[a].id===cards[b].id){
+    cards[a].done=cards[b].done=true;score++;addCoins(4);updateAdaptive(true);
+    $("feedback").textContent="🎉 Goed paar! +4 munten";chosen=[];draw();
+    if(cards.every(c=>c.done)){$("feedback").textContent="🏆 Alle paren gevonden!";addCoins(10)}
+   }else{
+    updateAdaptive(false);
+    setTimeout(()=>{chosen=[];draw()},700);
+   }
+  }
+ };
+ draw();
+}
+
+/* REKENRACE */
+function startRace(){
+ race={player:5,enemy:5};
+ $("gameArea").innerHTML=`
+ <div class="question" id="raceQ"></div>
+ <div class="track"><div class="racer player" id="playerCar">🏎️</div><div class="racer enemy" id="enemyCar">🚗</div></div>
+ <div class="answers" id="raceAnswers"></div>${stats()}`;
+ let q;
+ function next(){
+  q=makeQuestion();$("raceQ").textContent=q.text;
+  $("raceAnswers").innerHTML=options(q.ans).map(v=>`<button class="answer" onclick="raceAnswer(${v})">${v}</button>`).join("");
+ }
+ window.raceAnswer=v=>{
+  let ok=v===q.ans;updateAdaptive(ok);
+  if(ok){race.player=Math.min(91,race.player+12);score++;addCoins(3);$("feedback").textContent="🚀 Turbo! Goed gerekend!"}
+  else{$("feedback").textContent="Oeps! De tegenstander loopt uit."}
+  race.enemy=Math.min(91,race.enemy+rand(3,7));
+  $("playerCar").style.left=race.player+"%";$("enemyCar").style.left=race.enemy+"%";
+  if(race.player>=90||race.enemy>=90){
+   let won=race.player>=90;
+   $("feedback").textContent=won?"🏆 Je hebt gewonnen!":"De computer heeft gewonnen!";
+   if(won)addCoins(12);
+   $("raceAnswers").innerHTML=`<button class="primary" onclick="restartGame()">Opnieuw racen</button>`;
+   return;
+  }
+  next();
+ };
+ next();
+}
+
+/* REKEN SNAKE */
+function startSnake(){
+ snake={body:[{x:5,y:5},{x:4,y:5},{x:3,y:5}],dir:{x:1,y:0},next:{x:1,y:0},q:makeQuestion(),foods:[],over:false};
+ function newFoods(){
+  let vals=options(snake.q.ans);
+  snake.foods=vals.map((v,i)=>({x:2+i*4,y:rand(1,10),v,correct:v===snake.q.ans}));
+ }
+ newFoods();
+ $("gameArea").innerHTML=`
+ <div class="question" id="snakeQ"></div><div id="snakeBoard"></div>
+ <div class="controls">
+ <button onclick="snakeDir(0,-1)">▲</button>
+ <button onclick="snakeDir(-1,0)">◀</button>
+ <button onclick="snakeDir(0,1)">▼</button>
+ <button onclick="snakeDir(1,0)">▶</button>
+ </div>${stats()}<p style="text-align:center">Eet het juiste antwoord. Een fout antwoord kost een leven.</p>`;
+ window.snakeDir=(x,y)=>{
+  if(snake&&!(snake.dir.x===-x&&snake.dir.y===-y))snake.next={x,y};
+ };
+ function draw(){
+  if(!snake)return;
+  $("snakeQ").textContent=snake.q.text;
+  let cells=Array.from({length:144},()=>({cls:"",v:""}));
+  snake.body.forEach((p,i)=>cells[p.y*12+p.x]={cls:i===0?"head":"body",v:i===0?"●":""});
+  snake.foods.forEach(f=>cells[f.y*12+f.x]={cls:"food",v:f.v});
+  $("snakeBoard").innerHTML=cells.map(c=>`<div class="snakecell ${c.cls}">${c.v}</div>`).join("");
+ }
+ function endSnake(){
+  if(!snake)return;
+  lives--;
+  if(lives<=0){
+   snake.over=true;stopGame();$("feedback").textContent="Game Over! Score: "+score;
+   $("gameArea").innerHTML+=`<div style="text-align:center"><button class="primary" onclick="restartGame()">Opnieuw</button></div>`;
+  }else{
+   $("feedback").textContent="💥 Botsing! Nog "+lives+" levens.";
+   snake.body=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];snake.dir={x:1,y:0};snake.next={x:1,y:0};
+  }
+ }
+ function tick(){
+  if(!snake||snake.over)return;
+  snake.dir=snake.next;
+  let h={x:snake.body[0].x+snake.dir.x,y:snake.body[0].y+snake.dir.y};
+  if(h.x<0||h.x>=12||h.y<0||h.y>=12||snake.body.some(p=>p.x===h.x&&p.y===h.y)){endSnake();return}
+  let food=snake.foods.find(f=>f.x===h.x&&f.y===h.y);
+  snake.body.unshift(h);
+  if(food){
+   if(food.correct){
+    score++;addCoins(3);updateAdaptive(true);$("feedback").textContent="🐍 Goed gegeten!";
+    snake.q=makeQuestion();newFoods();
+   }else{
+    snake.body.pop();updateAdaptive(false);endSnake();return;
+   }
+  }else snake.body.pop();
+  draw();
+ }
+ draw();gameTimer=setInterval(tick,230);
+}
+document.addEventListener("keydown",e=>{
+ if(!snake)return;
+ let m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+ let v=m[e.key];if(v){e.preventDefault();snakeDir(...v)}
+});
+
+/* REKEN BLOCK BLAST */
+const shapes=[
+ [[1,1],[1,1]],[[1,1,1]],[[1],[1],[1]],[[1,1,1],[0,1,0]],
+ [[1,1],[1,0]],[[1,0],[1,1]],[[1,1,1,1]],[[1],[1],[1],[1]],
+ [[1,1,1],[1,0,0]],[[1,1],[0,1],[0,1]],[[1,1,1],[0,0,1]]
+];
+function startBlock(){
+ block={grid:Array(64).fill(0),pieces:[],selected:-1,over:false,q:makeQuestion()};
+ makeBlockPieces();
+ $("gameArea").innerHTML=`
+ <div class="question" id="blockQ"></div>
+ <div id="blockBoard"></div><div class="pieces" id="blockPieces"></div>
+ <div class="answers" id="blockAnswers"></div>${stats()}
+ <p style="text-align:center">Reken de som uit om een blok te plaatsen. Maak volle rijen en kolommen!</p>`;
+ drawBlock();
+}
+function makeBlockPieces(){
+ block.pieces=Array.from({length:3},()=>shapes[rand(0,shapes.length-1)].map(r=>r.slice()));
+ block.selected=-1;
+}
+function drawBlock(){
+ if(!block)return;
+ $("blockQ").textContent=block.q.text;
+ $("blockBoard").innerHTML=block.grid.map((v,i)=>
+  `<div class="block-cell ${v?"filled":""}" data-i="${i}" onclick="dropBlock(${i})"></div>`
+ ).join("");
+ $("blockPieces").innerHTML=block.pieces.map((shape,i)=>shape?`
+  <button class="piece ${block.selected===i?"selected":""}" onpointerdown="selectBlock(${i})" onclick="selectBlock(${i})">
+  <span class="piece-grid" style="grid-template-columns:repeat(${shape[0].length},17px)">
+  ${shape.flat().map(v=>`<i class="piece-dot" style="visibility:${v?"visible":"hidden"}"></i>`).join("")}
+  </span></button>`:"").join("");
+ $("blockAnswers").innerHTML=options(block.q.ans).map(v=>
+  `<button class="answer" onclick="answerBlock(${v})">${v}</button>`
+ ).join("");
+}
+function selectBlock(i){
+ if(!block||!block.pieces[i])return;
+ block.selected=i;
+ document.querySelectorAll(".piece").forEach((p,j)=>p.classList.toggle("selected",j===i));
+}
+function answerBlock(v){
+ if(!block||block.over)return;
+ let ok=v===block.q.ans;updateAdaptive(ok);
+ if(ok){
+  block.ready=true;addCoins(1);$("feedback").textContent="Goed gerekend! Kies nu een blok en plaats het.";
+ }else{
+  block.ready=false;$("feedback").textContent="Dat antwoord klopt niet. Probeer opnieuw.";
+ }
+}
+function dropBlock(i){
+ if(!block||block.over||block.selected<0)return;
+ if(!block.ready){$("feedback").textContent="Reken eerst de som uit!";return}
+ let shape=block.pieces[block.selected],x=i%8,y=Math.floor(i/8),coords=[];
+ for(let sy=0;sy<shape.length;sy++)for(let sx=0;sx<shape[sy].length;sx++)if(shape[sy][sx])coords.push([x+sx,y+sy]);
+ if(coords.some(([cx,cy])=>cx>=8||cy>=8||block.grid[cy*8+cx])){
+  $("feedback").textContent="Dat blok past daar niet.";return;
+ }
+ coords.forEach(([cx,cy])=>block.grid[cy*8+cx]=1);
+ block.pieces[block.selected]=null;block.ready=false;score++;addCoins(1);
+ let cleared=0;
+ for(let y=0;y<8;y++){
+  if(block.grid.slice(y*8,y*8+8).every(Boolean)){
+   for(let x=0;x<8;x++)block.grid[y*8+x]=0;
+   cleared++;
+  }
+ }
+ for(let x=0;x<8;x++){
+  if(Array.from({length:8},(_,y)=>block.grid[y*8+x]).every(Boolean)){
+   for(let y=0;y<8;y++)block.grid[y*8+x]=0;
+   cleared++;
+  }
+ }
+ if(cleared){score+=cleared*5;addCoins(cleared*5);$("feedback").textContent="💥 "+cleared+" lijnen gewist!"}
+ if(block.pieces.every(p=>!p))makeBlockPieces();
+ block.q=makeQuestion();drawBlock();
+ if(!block.pieces.some(s=>s&&canFit(s))){
+  block.over=true;
+  $("gameArea").innerHTML+=`<h2 style="text-align:center">Game Over!</h2><p style="text-align:center">Je score: ${score}</p><div style="text-align:center"><button class="primary" onclick="restartGame()">Opnieuw spelen</button></div>`;
+ }
+}
+function canFit(s){
+ for(let y=0;y<=8-s.length;y++)for(let x=0;x<=8-s[0].length;x++){
+  let ok=true;
+  for(let sy=0;sy<s.length;sy++)for(let sx=0;sx<s[sy].length;sx++)if(s[sy][sx]&&block.grid[(y+sy)*8+x+sx])ok=false;
+  if(ok)return true;
+ }
+ return false;
+}
+
+/* SPOOKRUN */
+function startSpook(){
+ spook={pos:1,ghost:0};let q=makeQuestion();
+ $("gameArea").innerHTML=`
+ <div class="question" id="spookQ">${q.text}</div>
+ <div class="track" style="height:120px"><div class="racer player" id="runner">🏃</div><div class="racer enemy" id="ghost">👻</div></div>
+ <div class="answers" id="spookAnswers"></div>${stats()}`;
+ function next(){
+  $("spookQ").textContent=q.text;
+  $("spookAnswers").innerHTML=options(q.ans).map(v=>`<button class="answer" onclick="spookAnswer(${v})">${v}</button>`).join("");
+ }
+ window.spookAnswer=v=>{
+  let ok=v===q.ans;updateAdaptive(ok);
+  if(ok){spook.pos=Math.min(90,spook.pos+12);score++;addCoins(3);$("feedback").textContent="🏃 Je ontsnapt!"}
+  else{$("feedback").textContent="👻 De geest komt dichterbij!"}
+  spook.ghost+=rand(3,7);
+  $("runner").style.left=spook.pos+"%";$("ghost").style.left=spook.ghost+"%";
+  if(spook.pos>=90){
+   $("feedback").textContent="🏆 Je bent ontsnapt!";addCoins(10);
+   $("spookAnswers").innerHTML=`<button class="primary" onclick="restartGame()">Opnieuw</button>`;return;
+  }
+  if(spook.ghost>=spook.pos){
+   lives--;
+   if(lives<=0){
+    $("feedback").textContent="Game Over! Score: "+score;
+    $("spookAnswers").innerHTML=`<button class="primary" onclick="restartGame()">Opnieuw</button>`;return;
+   }
+   $("feedback").textContent="De geest heeft je gepakt! Nog "+lives+" levens.";
+   spook.ghost=0;
+  }
+  q=makeQuestion();next();
+ };
+ next();
+}
+
+/* REKEN BASKETBAL */
+function startBasket(){
+ let q;
+ $("gameArea").innerHTML=`
+ <div class="basket">🏀 🏀 🏀</div>
+ <div class="question" id="basketQ"></div>
+ <div class="answers" id="basketAnswers"></div>${stats()}`;
+ function next(){
+  q=makeQuestion();$("basketQ").textContent=q.text;
+  $("basketAnswers").innerHTML=options(q.ans).map(v=>`<button class="answer" onclick="basketAnswer(${v})">${v}</button>`).join("");
+ }
+ window.basketAnswer=v=>{
+  let ok=v===q.ans;updateAdaptive(ok);
+  if(ok){score++;addCoins(3);$("gameArea").querySelector(".basket").textContent="🏀 🏀 🥇";$("feedback").textContent="🏀 SCOOOORE! Goed gerekend!"}
+  else{$("gameArea").querySelector(".basket").textContent="🏀 💨";$("feedback").textContent="Mis! Volgende kans."}
+  setTimeout(()=>{if($("basketQ")){$("gameArea").querySelector(".basket").textContent="🏀 🏀 🏀";next()}},500);
+ };
+ next();
+}
+
+/* REKEN PONG */
+function startPong(){
+ $("gameArea").innerHTML=`
+ <div class="question" id="pongQ"></div>
+ <div class="pong"><div class="pongball" id="pongBall">⚽</div><div class="paddle" id="paddle"></div></div>
+ <div class="answers" id="pongAnswers"></div>${stats()}`;
+ let q;
+ function next(){
+  q=makeQuestion();$("pongQ").textContent=q.text;
+  $("pongAnswers").innerHTML=options(q.ans).map(v=>`<button class="answer" onclick="pongAnswer(${v})">${v}</button>`).join("");
+ }
+ window.pongAnswer=v=>{
+  let ok=v===q.ans;updateAdaptive(ok);
+  if(ok){score++;addCoins(3);$("feedback").textContent="🏓 Raak! Goed gerekend."; $("pongBall").style.left=rand(15,80)+"%"}
+  else{$("feedback").textContent="Mis! Probeer de volgende."}
+  $("paddle").style.left=rand(10,70)+"%";next();
+ };
+ next();
+}
+
+/* REKEN BLITZ */
+function startBlitz(){
+ let q=makeQuestion(),time=30;
+ $("gameArea").innerHTML=`
+ <div class="stats"><span>⏱️ Tijd: <b id="blitzTime">30</b></span><span>⭐ Score: <b id="blitzScore">0</b></span></div>
+ <div class="question" id="blitzQ">${q.text}</div>
+ <div class="answers" id="blitzAnswers"></div>`;
+ function next(){
+  $("blitzQ").textContent=q.text;
+  $("blitzAnswers").innerHTML=options(q.ans).map(v=>`<button class="answer" onclick="blitzAnswer(${v})">${v}</button>`).join("");
+ }
+ window.blitzAnswer=v=>{
+  let ok=v===q.ans;updateAdaptive(ok);
+  if(ok){score++;addCoins(2);$("feedback").textContent="⚡ Goed!"}
+  else{$("feedback").textContent="Fout! Probeer de volgende."}
+  $("blitzScore").textContent=score;q=makeQuestion();next();
+ };
+ next();
+ gameTimer=setInterval(()=>{
+  time--;
+  if($("blitzTime"))$("blitzTime").textContent=time;
+  if(time<=0){
+   clearInterval(gameTimer);gameTimer=null;
+   $("gameArea").innerHTML+=`<h2 style="text-align:center">Tijd voorbij!</h2><p style="text-align:center">Je score: ${score}</p><div style="text-align:center"><button class="primary" onclick="restartGame()">Opnieuw</button></div>`;
+   addCoins(5);
+  }
+ },1000);
+}
+
+save();
+renderGames();
+</script>
+</body>
+</html>
