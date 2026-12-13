@@ -1,0 +1,393 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101329">
+<title>Reken GO! 4.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101329;color:white;font-family:Arial,sans-serif}
+header{background:#1b2142;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:1000;color:#a99aff}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#30385f;padding:9px 12px;border-radius:12px;font-weight:bold}
+main{max-width:950px;margin:auto;padding:17px}
+h1{font-size:30px}
+.sub{color:#b9c1df;line-height:1.5}
+.panel{background:#1c2345;border:1px solid #394574;border-radius:20px;padding:17px;margin:15px 0}
+select{background:#30385f;color:white;border:1px solid #64709d;border-radius:10px;padding:12px;font-size:16px;margin:5px}
+button{border:0;border-radius:12px;padding:13px 17px;background:#6655e9;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:default}
+.secondary{background:#394366}
+.green{background:#159c70}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin-top:18px}
+.game{background:#222a50;border:1px solid #404d7b;border-radius:18px;padding:17px;cursor:pointer}
+.game:hover{background:#303b6a;transform:translateY(-3px)}
+.emoji{font-size:43px}
+.game p{color:#c0c8e5;font-size:14px;line-height:1.4}
+.hidden{display:none!important}
+#gameArea{text-align:center}
+.question{font-size:30px;font-weight:1000;margin:20px 0}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:480px;margin:18px auto}
+.answers button{font-size:23px;min-height:60px;background:#394779}
+.answers button:hover{background:#6555df}
+.feedback{min-height:30px;font-weight:bold;font-size:18px}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;max-width:550px;margin:18px auto}
+.memcard{min-height:85px;background:linear-gradient(145deg,#454f94,#303967);border:2px solid #7582c4;border-radius:14px;font-size:20px;font-weight:bold;padding:5px;overflow-wrap:anywhere;transition:transform .2s,background .2s}
+.memcard.open{background:#7561e8;transform:rotateY(8deg)}
+.memcard.done{background:#147c61;border-color:#34d7a4;animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.12)}}
+.raceTrack{background:#272c42;border-radius:16px;padding:12px;margin:12px 0;text-align:left;overflow:hidden}
+.lane{height:55px;position:relative;border-bottom:2px dashed #7e8298;margin:5px 0}
+.car{position:absolute;left:0;top:3px;font-size:34px;transition:left .7s ease}
+.finish{position:absolute;right:4px;top:0;height:100%;border-left:4px dashed white}
+.raceLabel{font-size:13px;color:#c5c9e2}
+.turbo{color:#ffdc63;font-weight:bold;min-height:25px}
+.arena{background:linear-gradient(#1a315c,#29365c);border-radius:18px;padding:18px;margin:15px 0}
+.big{font-size:55px}
+.progress{background:#343b60;border-radius:20px;height:13px;overflow:hidden}
+.progress div{height:100%;background:#20d69c;width:0;transition:width .4s}
+footer{text-align:center;color:#858eaf;padding:25px}
+@media(max-width:500px){
+ main{padding:11px}
+ .memory{gap:6px}
+ .memcard{min-height:72px;font-size:16px}
+ .question{font-size:25px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">⚡ REKEN GO!</div>
+ <div class="stats">
+  <div class="stat">⭐ <span id="xp">0</span> XP</div>
+  <div class="stat">🪙 <span id="coins">0</span></div>
+  <div class="stat">🏆 Level <span id="level">1</span></div>
+ </div>
+</header>
+
+<main>
+<section id="home">
+ <h1>Welkom bij Reken GO! 🎮</h1>
+ <p class="sub">Speel, reken, verdien XP en word een echte rekenkampioen!</p>
+
+ <div class="panel">
+  <h2>⚙️ Jouw rekeninstellingen</h2>
+  <select id="operation">
+   <option value="all">Alle sommen</option>
+   <option value="+">Optellen +</option>
+   <option value="-">Aftrekken −</option>
+   <option value="*">Vermenigvuldigen ×</option>
+   <option value="/">Delen ÷</option>
+  </select>
+  <select id="difficulty">
+   <option value="easy">Makkelijk</option>
+   <option value="normal" selected>Normaal</option>
+   <option value="hard">Moeilijk</option>
+  </select>
+ </div>
+
+ <h2>🎮 Kies je spel</h2>
+ <div class="games">
+  <div class="game" onclick="startGame('memory')">
+   <div class="emoji">🧠</div>
+   <h3>Reken Memory 2.0</h3>
+   <p>Zoek de juiste sommen en antwoorden. Maak combo's en verdien XP!</p>
+  </div>
+  <div class="game" onclick="startGame('race')">
+   <div class="emoji">🏎️</div>
+   <h3>Rekenrace 2.0</h3>
+   <p>Race tegen twee tegenstanders. Goede antwoorden geven je turbo!</p>
+  </div>
+  <div class="game" onclick="startGame('invaders')">
+   <div class="emoji">👾</div>
+   <h3>Reken Invaders</h3>
+   <p>Versla aliens met goede antwoorden.</p>
+  </div>
+  <div class="game" onclick="startGame('adventure')">
+   <div class="emoji">🗝️</div>
+   <h3>Reken Avontuur</h3>
+   <p>Open magische deuren met rekensommen.</p>
+  </div>
+  <div class="game" onclick="startGame('tower')">
+   <div class="emoji">🏰</div>
+   <h3>Reken Tower Defense</h3>
+   <p>Bescherm je basis tegen monsters.</p>
+  </div>
+ </div>
+</section>
+
+<section id="gameArea" class="hidden">
+ <button class="secondary" onclick="goHome()">← Terug</button>
+ <h1 id="gameTitle">Spel</h1>
+ <div class="panel">
+  <div id="gameInfo" class="sub"></div>
+  <div id="gameContent"></div>
+  <div id="feedback" class="feedback"></div>
+ </div>
+</section>
+</main>
+<footer>REKEN GO! 4.0 · Speel slimmer! 🚀</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let xp=Number(localStorage.getItem("rekenGOxp")||0);
+let coins=Number(localStorage.getItem("rekenGOcoins")||0);
+let current="",score=0,round=0,questionData=null;
+let state={},memoryLock=false;
+
+function save(){
+ $("xp").textContent=xp;
+ $("coins").textContent=coins;
+ $("level").textContent=Math.floor(xp/100)+1;
+ localStorage.setItem("rekenGOxp",xp);
+ localStorage.setItem("rekenGOcoins",coins);
+}
+function reward(n){
+ xp+=n;coins+=Math.max(1,Math.floor(n/5));save();
+}
+function rand(n){return Math.floor(Math.random()*n)+1}
+
+function makeQuestion(){
+ let op=$("operation").value;
+ if(op==="all")op=["+","-","*","/"][rand(4)-1];
+ let d=$("difficulty").value;
+ let max=d==="easy"?10:d==="normal"?20:50;
+ let a=rand(max),b=rand(max),ans=0;
+ if(op==="+")ans=a+b;
+ if(op==="-"){if(b>a)[a,b]=[b,a];ans=a-b}
+ if(op==="*"){
+  let m=d==="easy"?5:d==="normal"?10:15;
+  a=rand(m);b=rand(m);ans=a*b;
+ }
+ if(op==="/"){
+  b=rand(d==="easy"?5:10);
+  ans=rand(d==="easy"?5:d==="normal"?10:15);
+  a=b*ans;
+ }
+ return {text:a+" "+({"+":"+","-":"−","*":"×","/":"÷"}[op])+" "+b,answer:ans};
+}
+function options(correct){
+ let set=new Set([correct]);
+ while(set.size<4){
+  let n=correct+rand(10)-rand(10);
+  if(n>=0)set.add(n);
+ }
+ return [...set].sort(()=>Math.random()-.5);
+}
+function startGame(type){
+ current=type;score=0;round=0;state={};questionData=null;memoryLock=false;
+ $("home").classList.add("hidden");
+ $("gameArea").classList.remove("hidden");
+ $("feedback").textContent="";
+ const titles={
+ memory:"🧠 Reken Memory 2.0",
+ race:"🏎️ Rekenrace 2.0",
+ invaders:"👾 Reken Invaders",
+ adventure:"🗝️ Reken Avontuur",
+ tower:"🏰 Reken Tower Defense"
+ };
+ $("gameTitle").textContent=titles[type];
+ if(type==="memory")memoryStart();
+ if(type==="race")raceStart();
+ if(type==="invaders")invaderNext();
+ if(type==="adventure")adventureNext();
+ if(type==="tower")towerNext();
+}
+function goHome(){
+ questionData=null;memoryLock=false;
+ $("home").classList.remove("hidden");
+ $("gameArea").classList.add("hidden");
+}
+function finish(message){
+ questionData=null;
+ $("gameInfo").textContent="Spel afgelopen · Score: "+score;
+ $("gameContent").innerHTML=
+ '<div class="big">🏆</div><h2>'+message+'</h2>'+
+ '<p>Je score: '+score+'</p>'+
+ '<button onclick="startGame(current)">Opnieuw spelen</button> '+
+ '<button class="secondary" onclick="goHome()">Andere spellen</button>';
+}
+function showAnswers(q,container,callback){
+ questionData=q;
+ options(q.answer).forEach(n=>{
+  let b=document.createElement("button");
+  b.textContent=n;
+  b.onclick=()=>{
+   if(!questionData)return;
+   questionData=null;
+   callback(n===q.answer,q.answer);
+  };
+  $(container).appendChild(b);
+ });
+}
+
+/* MEMORY 2.0 */
+function memoryStart(){
+ let pairs=[];
+ for(let i=0;i<6;i++){
+  let q=makeQuestion();
+  pairs.push({id:i,question:q.text,answer:q.answer});
+ }
+ let cards=[];
+ pairs.forEach(p=>{
+  cards.push({id:p.id,type:"q",text:p.question});
+  cards.push({id:p.id,type:"a",text:String(p.answer)});
+ });
+ cards.sort(()=>Math.random()-.5);
+ state={cards,first:null,matched:0,turns:0,combo:0};
+ drawMemory();
+}
+function drawMemory(){
+ let s=state;
+ $("gameInfo").textContent=
+ "Paren: "+s.matched+"/6 · Beurten: "+s.turns+" · 🔥 Combo: "+s.combo;
+ $("gameContent").innerHTML=
+ '<p class="sub">Tik op twee kaarten om een som aan het juiste antwoord te koppelen.</p>'+
+ '<div class="memory" id="memoryGrid"></div>';
+ s.cards.forEach((c,i)=>{
+  let b=document.createElement("button");
+  b.className="memcard"+(c.open?" open":"")+(c.done?" done":"");
+  b.textContent=c.done||c.open?c.text:"?";
+  b.disabled=!!c.done||memoryLock;
+  b.onclick=()=>memoryFlip(i);
+  $("memoryGrid").appendChild(b);
+ });
+}
+function memoryFlip(i){
+ let s=state,c=s.cards[i];
+ if(c.done||c.open||memoryLock)return;
+ c.open=true;
+ if(s.first===null){
+  s.first=i;drawMemory();return;
+ }
+ let first=s.cards[s.first];
+ s.turns++;
+ if(first.id===c.id&&first.type!==c.type){
+  first.done=true;c.done=true;
+  s.matched++;s.combo++;
+  let points=10+s.combo*5;
+  reward(points);
+  $("feedback").textContent="🎉 Goed gevonden! +"+points+" XP";
+  s.first=null;
+  drawMemory();
+  if(s.matched===6){
+   $("gameContent").innerHTML+='<h2>🏆 Alles gevonden!</h2><button onclick="memoryStart()">Opnieuw spelen</button>';
+  }
+ }else{
+  s.combo=0;memoryLock=true;drawMemory();
+  $("feedback").textContent="Bijna! Probeer opnieuw.";
+  setTimeout(()=>{
+   first.open=false;c.open=false;s.first=null;
+   memoryLock=false;drawMemory();
+  },900);
+ }
+}
+
+/* RACE 2.0 */
+function raceStart(){
+ state={player:0,computer1:0,computer2:0,question:0,combo:0};
+ raceRender();
+}
+function raceRender(){
+ $("gameInfo").textContent="Beantwoord 10 sommen. Wie komt als eerste over de finish?";
+ $("gameContent").innerHTML=
+ '<div class="raceTrack">'+
+ '<div class="raceLabel">JIJ 🏎️</div><div class="lane"><div class="car" id="carPlayer">🏎️</div><div class="finish">🏁</div></div>'+
+ '<div class="raceLabel">TEGENSTANDER 1 🚙</div><div class="lane"><div class="car" id="carOne">🚙</div><div class="finish">🏁</div></div>'+
+ '<div class="raceLabel">TEGENSTANDER 2 🏎️</div><div class="lane"><div class="car" id="carTwo">🚗</div><div class="finish">🏁</div></div>'+
+ '</div><div class="turbo" id="turboText">🔥 Turbo: klaar voor de start!</div>'+
+ '<div class="progress"><div id="raceProgress"></div></div>'+
+ '<div id="raceQuestion"></div>';
+ raceQuestion();
+}
+function raceQuestion(){
+ let s=state;
+ if(s.question>=10){
+  let winner=Math.max(s.player,s.computer1,s.computer2);
+  let msg=winner===s.player?"🏆 JIJ WINT DE RACE!":"🏁 De tegenstander wint!";
+  if(winner===s.player)reward(30);
+  finish(msg);return;
+ }
+ let q=makeQuestion();
+ $("gameInfo").textContent="Ronde "+(s.question+1)+" van 10";
+ $("raceQuestion").innerHTML='<div class="question">'+q.text+' = ?</div><div class="answers" id="raceAnswers"></div>';
+ showAnswers(q,"raceAnswers",(ok)=>{
+  s.question++;
+  if(ok){
+   s.combo++;
+   let boost=s.combo>=3?18:12;
+   s.player=Math.min(100,s.player+boost);
+   reward(10);
+   $("feedback").textContent=s.combo>=3?"🔥 SUPER TURBO! +10 XP":"🚀 Turbo! +10 XP";
+   $("turboText").textContent="🔥 Combo "+s.combo+" · Turbo actief!";
+  }else{
+   s.combo=0;
+   s.player=Math.min(100,s.player+2);
+   $("feedback").textContent="Oeps! Je verloor wat snelheid.";
+   $("turboText").textContent="Turbo kwijt! Probeer opnieuw.";
+  }
+  s.computer1=Math.min(100,s.computer1+rand(10)+3);
+  s.computer2=Math.min(100,s.computer2+rand(9)+2);
+  $("carPlayer").style.left=s.player+"%";
+  $("carOne").style.left=s.computer1+"%";
+  $("carTwo").style.left=s.computer2+"%";
+  $("raceProgress").style.width=(s.question*10)+"%";
+  setTimeout(raceQuestion,650);
+ });
+}
+
+/* INVADERS */
+function invaderNext(){
+ if(round>=10){finish("👾 Alle aliens verslagen!");return}
+ round++;
+ let q=makeQuestion();
+ $("gameInfo").textContent="Alien "+round+"/10 · Score: "+score;
+ $("gameContent").innerHTML=
+ '<div class="arena"><div class="big">👾</div><h2>Versla de alien!</h2></div>'+
+ '<div class="question">'+q.text+' = ?</div><div class="answers" id="invAnswers"></div>';
+ showAnswers(q,"invAnswers",(ok,ans)=>{
+  if(ok){score++;reward(10);$("feedback").textContent="💥 BOEM! +10 XP";}
+  else $("feedback").textContent="Mis! Antwoord: "+ans;
+  setTimeout(invaderNext,550);
+ });
+}
+
+/* AVONTUUR */
+function adventureNext(){
+ if(round>=10){finish("🗝️ Avontuur voltooid!");return}
+ round++;
+ let q=makeQuestion();
+ $("gameInfo").textContent="Level "+round+"/10 · Schatpunten: "+score;
+ $("gameContent").innerHTML=
+ '<div class="arena"><div class="big">🧙 🏰 🐉</div><h2>De magische deur is dicht!</h2></div>'+
+ '<div class="question">'+q.text+' = ?</div><div class="answers" id="advAnswers"></div>';
+ showAnswers(q,"advAnswers",(ok,ans)=>{
+  if(ok){score++;reward(12);$("feedback").textContent="🔓 De deur gaat open!";}
+  else $("feedback").textContent="De deur blijft dicht. Antwoord: "+ans;
+  setTimeout(adventureNext,650);
+ });
+}
+
+/* TOWER DEFENSE */
+function towerNext(){
+ if(!state.lives) {finish("💥 Je basis is gevallen!");return}
+ if(state.kills>=10){finish("🏆 Je basis is veilig!");return}
+ let q=makeQuestion();
+ $("gameInfo").textContent="❤️ Levens: "+state.lives+" · 👾 Verslagen: "+state.kills+"/10";
+ $("gameContent").innerHTML=
+ '<div class="arena"><div class="big">🏰</div><h2>Een monster nadert!</h2><p>Activeer je verdediging!</p></div>'+
+ '<div class="question">'+q.text+' = ?</div><div class="answers" id="towerAnswers"></div>';
+ showAnswers(q,"towerAnswers",(ok,ans)=>{
+  if(ok){state.kills++;reward(12);$("feedback").textContent="🏹 Raak! Monster verslagen!";}
+  else{state.lives--;$("feedback").textContent="👾 Monster komt dichterbij! Antwoord: "+ans;}
+  setTimeout(towerNext,650);
+ });
+}
+save();
+</script>
+</body>
+</html>
